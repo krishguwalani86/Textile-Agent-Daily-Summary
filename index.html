@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Textile Agent - Pro Financials</title>
+    <title>Textile Agent - Pro</title>
     <style>
         :root {
             /* DEFAULT THEME: FULL BLACK (OLED) */
@@ -270,11 +270,11 @@
     </div>
     <div class="stat-card glass-panel">
         <span class="stat-val" id="stat-value">₹0</span>
-        <span class="stat-label">Gross Sales (+5%)</span>
+        <span class="stat-label">Gross Sales</span>
     </div>
     <div class="stat-card glass-panel">
         <span class="stat-val" id="stat-comm">₹0</span>
-        <span class="stat-label">My Comm. (1%)</span>
+        <span class="stat-label">Commission</span>
     </div>
     <div class="stat-card glass-panel">
         <span class="stat-val" id="stat-samples">0</span>
@@ -419,7 +419,7 @@
 
     // --- 3. EXPORT & DASHBOARD ---
     function exportData() {
-        let csvContent = "data:text/csv;charset=utf-8,Type,Date,Party,Supplier,Material,Color,Meters,Rate,Total Base Value\n";
+        let csvContent = "data:text/csv;charset=utf-8,Type,Day,Date,Party,Supplier,Material,Color,Meters,Rate,Total Base Value\n";
         const sales = JSON.parse(localStorage.getItem('sales_orders')) || [];
         const samples = JSON.parse(localStorage.getItem('samples_orders')) || [];
 
