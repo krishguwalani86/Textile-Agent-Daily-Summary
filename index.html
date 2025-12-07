@@ -667,8 +667,12 @@
         if(order.supplier) text += `*Supplier:* ${order.supplier}\n`;
         text += `----------------`;
         for (const [mat, vars] of Object.entries(order.materials)) {
-            text += `\n\n*${mat}*`;
-            vars.forEach(v => text += `\n➡️ ${v.color}: ${v.meters}m (@ ₹${v.rate})`);
+            // Get rate from the first item (assuming uniform rate per material as requested)
+            const rate = vars.length > 0 ? vars[0].rate : '';
+            const rateTxt = rate ? ` (@ ₹${rate})` : '';
+            
+            text += `\n\n*${mat}${rateTxt}*`;
+            vars.forEach(v => text += `\n➡️ ${v.color}: ${v.meters}m`);
         }
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
