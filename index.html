@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Textile Agent - Pro Financials</title>
+    <style>
+        :root {
+            /* DEFAULT THEME: FULL BLACK (OLED) */
+            --bg-color: #000000;
+            --header-bg: rgba(0, 0, 0, 0.8);
+            
+            /* Dark Glass Panels */
+            --glass-bg: rgba(30, 30, 30, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
+            
+            /* Text & Colors */
+            --text-main: #ffffff;
+            --text-sub: #a3a3a3;
+            
+            --primary: #fbbf24;
+            --primary-grad: linear-gradient(135deg, #FF8008 0%, #FFC837 100%);
+            
+            --input-bg: rgba(60, 60, 60, 0.4);
+            --danger: #ef4444;
+            --success: #22c55e;
+            --info: #3b82f6; 
+            
+            --btn-hover: rgba(255, 255, 255, 0.15);
+        }
+
+        /* LIGHT MODE OVERRIDE */
+        body.light-mode {
+            --bg-color: #f3f4f6;
+            --header-bg: rgba(255, 255, 255, 0.85); 
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+            --text-main: #1f2937;
+            --text-sub: #4b5563;
+            --input-bg: rgba(255, 255, 255, 1);
+            --btn-hover: rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding-bottom: 100px;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* ICONS UTILITY */
+        .icon { width: 18px; height: 18px; fill: currentColor; vertical-align: middle; }
+        .icon-lg { width: 24px; height: 24px; }
+
+        /* GLASS CARD UTILITY */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: var(--glass-shadow);
+        }
+
+        /* HEADER */
+        header {
+            background: var(--header-bg);
+            backdrop-filter: blur(20px);
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--glass-border);
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+            transition: background 0.3s;
+        }
+        .header-left { display: flex; flex-direction: column; }
+        .header-title h1 { margin: 0; font-size: 1.2rem; font-weight: 800; letter-spacing: -0.5px; }
+        .date-display { font-size: 0.8rem; color: var(--text-sub); font-weight: 500; }
+        
+        .header-actions { display: flex; gap: 8px; align-items: center; }
+        .header-btn {
+            background: transparent; border: none; cursor: pointer; color: var(--text-main);
+            padding: 10px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .header-btn:hover { background-color: var(--btn-hover); transform: translateY(-2px); }
+        .header-btn:active { transform: scale(0.9); }
+
+        /* DASHBOARD */
+        .dashboard { display: flex; gap: 12px; padding: 20px 15px; overflow-x: auto; scroll-behavior: smooth; }
+        .stat-card {
+            flex: 0 0 120px; padding: 15px; text-align: center;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .stat-val { font-size: 1.2rem; font-weight: 900; background: var(--primary-grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 4px; }
+        .stat-label { font-size: 0.65rem; color: var(--text-sub); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+
+        /* TABS */
+        .tabs { display: flex; margin: 0 15px 20px 15px; padding: 5px; border-radius: 12px; }
+        .tab-btn {
+            flex: 1; padding: 12px; border: none; background: none;
+            font-weight: 600; color: var(--text-sub); cursor: pointer;
+            border-radius: 8px; transition: all 0.3s ease;
+        }
+        .tab-btn.active {
+            background: var(--primary-grad);
+            color: #000; font-weight: 800; box-shadow: 0 4px 15px rgba(255, 128, 8, 0.3);
+        }
+
+        /* LAYOUT & INPUTS */
+        .container { padding: 0 15px; max-width: 800px; margin: 0 auto; }
+        .section-content { display: none; animation: fadeIn 0.3s ease; }
+        .section-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { padding: 20px; margin-bottom: 20px; }
+        
+        input, textarea {
+            width: 100%; padding: 14px; margin-bottom: 12px;
+            background: var(--input-bg); color: var(--text-main);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px; font-size: 16px; box-sizing: border-box;
+            transition: all 0.2s; font-family: inherit;
+        }
+        input:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(255, 128, 8, 0.4); }
+        input::placeholder { color: var(--text-sub); opacity: 0.7; }
+
+        .row-inputs { display: flex; gap: 10px; }
+        
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; font-size: 1rem; transition: transform 0.1s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn:active { transform: scale(0.97); }
+        .btn-add-item { background: var(--input-bg); color: var(--text-main); border: 1px solid var(--glass-border); }
+        .btn-save { background: var(--primary-grad); color: #000; font-weight: 800; margin-top: 15px; box-shadow: 0 4px 15px rgba(255, 128, 8, 0.3); }
+
+        /* ACCORDION ORDER CARDS */
+        .order-card { margin-bottom: 15px; overflow: hidden; position: relative; }
+        .order-card::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+            background: var(--primary-grad);
+        }
+        .order-header {
+            padding: 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer;
+        }
+        .header-info h4 { margin: 0; font-size: 1.05rem; color: var(--text-main); font-weight: 700; }
+        .header-info span { font-size: 0.85rem; color: var(--text-sub); display: flex; align-items: center; gap: 5px; margin-top: 4px; }
+        .arrow-icon { transition: transform 0.3s; opacity: 0.6; }
+        .order-card.expanded .arrow-icon { transform: rotate(180deg); }
+
+        .card-actions { display: flex; gap: 8px; }
+        .icon-btn { 
+            width: 36px; height: 36px; border-radius: 50%; border: none; 
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .icon-btn:active { transform: scale(0.9); }
+        .btn-delete { background: rgba(229, 62, 62, 0.2); color: var(--danger); }
+        .btn-share { background: rgba(34, 197, 94, 0.2); color: var(--success); }
+        .btn-edit { background: rgba(59, 130, 246, 0.2); color: var(--info); }
+
+        .order-content {
+            display: none; padding: 0 20px 20px 20px; border-top: 1px solid var(--glass-border);
+        }
+        .order-card.expanded .order-content { display: block; animation: slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .material-group { padding: 12px 0; border-bottom: 1px dashed var(--glass-border); }
+        .material-group:last-child { border-bottom: none; }
+        .material-name { font-weight: 800; color: var(--primary); font-size: 0.95rem; margin-bottom: 6px; }
+        .color-row { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--text-main); padding: 4px 0 4px 10px; }
+        .meters-badge { background: var(--input-bg); color: var(--text-main); padding: 2px 8px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; border: 1px solid var(--glass-border); }
+        .rate-hint { font-size: 0.8rem; color: var(--text-sub); font-weight: 400; margin-left: 6px; }
+
+        /* DRAFT AREA */
+        .draft-area {
+            background: rgba(255, 128, 8, 0.15); border: 1px dashed #FF8008; 
+            padding: 15px; border-radius: 12px; margin-top: 20px;
+        }
+        .draft-title { font-size: 0.85rem; color: #FF8008; font-weight: 800; margin-bottom: 10px; text-transform: uppercase; }
+        
+        .draft-item { 
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px 0; border-bottom: 1px solid rgba(255, 128, 8, 0.3); font-size: 0.95rem; 
+        }
+        .draft-info { flex: 1; }
+        .draft-actions { display: flex; gap: 4px; margin-left: 10px; }
+        .btn-draft-act { 
+            background: none; border: none; padding: 4px; border-radius: 4px; cursor: pointer; color: var(--text-sub);
+        }
+        .btn-draft-act:hover { background: rgba(255,255,255,0.1); color: var(--text-main); }
+        .btn-draft-edit { color: var(--info); }
+        .btn-draft-del { color: var(--danger); }
+
+        /* FABs */
+        .fab {
+            position: fixed; bottom: 25px; right: 25px;
+            width: 60px; height: 60px;
+            background: var(--primary-grad); color: #000;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 25px rgba(255, 128, 8, 0.4);
+            cursor: pointer; z-index: 1000; transition: transform 0.2s;
+        }
+        .fab:active { transform: scale(0.9); }
+        
+        .fab-notes {
+            position: fixed; bottom: 25px; left: 25px;
+            width: 60px; height: 60px;
+            background: var(--input-bg); color: var(--text-main);
+            border: 1px solid var(--glass-border);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 10px 25px rgba(0,0,0, 0.3);
+            backdrop-filter: blur(10px);
+            cursor: pointer; z-index: 1000; transition: transform 0.2s;
+        }
+        .fab-notes:active { transform: scale(0.9); }
+
+        /* NOTES MODAL */
+        .notes-overlay {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6); z-index: 2000;
+            justify-content: center; align-items: center;
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.2s ease;
+        }
+        .notes-modal { width: 85%; max-width: 400px; height: 60%; display: flex; flex-direction: column; }
+        .notes-header { display: flex; justify-content: space-between; margin-bottom: 15px; }
+        .notes-area { flex: 1; resize: none; margin-bottom: 0; font-size: 1rem; line-height: 1.5; }
+
+    </style>
+</head>
+<body>
+
+<svg style="display:none;">
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path fill="currentColor" d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></symbol>
+    <symbol id="icon-share" viewBox="0 0 24 24"><path fill="currentColor" d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.66 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path fill="currentColor" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M10 2c-1.82 0-3.53.5-5 1.35C7.99 5.08 10 8.3 10 12s-2.01 6.92-5 8.65C6.47 21.5 8.18 22 10 22c5.52 0 10-4.48 10-10S15.52 2 10 2z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><path fill="currentColor" d="M6.76 4.84l-1.8-1.79-1.41 1.41 1.79 1.79 1.42-1.41zM4 10.5H1v2h3v-2zm9-9.95h-2V3.5h2V.55zm7.45 3.91l-1.41-1.41-1.79 1.79 1.41 1.41 1.79-1.79zm-3.21 13.7l1.79 1.8 1.41-1.41-1.8-1.79-1.4 1.4zM20 10.5v2h3v-2h-3zm-8-5c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm-1 16.95h2V19.5h-2v2.95zm-7.45-3.91l1.41 1.41 1.79-1.8-1.41-1.41-1.79 1.8z"/></symbol>
+    <symbol id="icon-chevron" viewBox="0 0 24 24"><path fill="currentColor" d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></symbol>
+    <symbol id="icon-note" viewBox="0 0 24 24"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path fill="currentColor" d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 17.59 13.41 12z"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path fill="currentColor" d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24"><path fill="currentColor" d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></symbol>
+</svg>
+
+<header>
+    <div class="header-left">
+        <div class="header-title">
+            <h1>Textile Agent</h1>
+            <div id="currentDate" class="date-display">Loading...</div>
+        </div>
+    </div>
+    <div class="header-actions">
+        <button class="header-btn" onclick="exportData()" title="Download Excel">
+            <svg class="icon-lg"><use href="#icon-download"></use></svg>
+        </button>
+        <button class="header-btn" onclick="toggleTheme()" id="themeBtn">
+            <svg class="icon-lg"><use href="#icon-sun"></use></svg>
+        </button>
+    </div>
+</header>
+
+<div class="dashboard">
+    <div class="stat-card glass-panel">
+        <span class="stat-val" id="stat-sales">0</span>
+        <span class="stat-label">Meters Sold</span>
+    </div>
+    <div class="stat-card glass-panel">
+        <span class="stat-val" id="stat-value">₹0</span>
+        <span class="stat-label">Gross Sales (+5%)</span>
+    </div>
+    <div class="stat-card glass-panel">
+        <span class="stat-val" id="stat-comm">₹0</span>
+        <span class="stat-label">My Comm. (1%)</span>
+    </div>
+    <div class="stat-card glass-panel">
+        <span class="stat-val" id="stat-samples">0</span>
+        <span class="stat-label">Samples</span>
+    </div>
+</div>
+
+<div class="tabs glass-panel">
+    <button class="tab-btn active" onclick="switchTab('sales')">Sales</button>
+    <button class="tab-btn" onclick="switchTab('samples')">Samples</button>
+    <button class="tab-btn" onclick="switchTab('requests')">Requests</button>
+</div>
+
+<datalist id="material-options"></datalist>
+
+<div class="container">
+    <div id="sales" class="section-content active">
+        <div class="card glass-panel" id="sales-form">
+            <div class="input-group">
+                <input type="text" id="sales-party" placeholder="Party Name">
+                <input type="text" id="sales-supplier" placeholder="Supplier Name">
+            </div>
+            <div style="height:1px; background:var(--glass-border); margin: 15px 0;"></div>
+            <input type="text" id="sales-material" list="material-options" placeholder="Material Name" autocomplete="off">
+            <div class="row-inputs">
+                <input type="text" id="sales-color" placeholder="Color">
+                <input type="number" id="sales-meters" placeholder="Meters">
+                <input type="number" id="sales-rate" placeholder="Rate (₹)">
+            </div>
+            <button class="btn btn-add-item" onclick="addToDraft('sales')">
+                <svg class="icon"><use href="#icon-plus"></use></svg> Add Item
+            </button>
+
+            <div id="sales-draft" class="draft-area" style="display:none;">
+                <div class="draft-title">Draft Order</div>
+                <div id="sales-draft-list"></div>
+                <button class="btn btn-save" onclick="saveOrder('sales')">Save Complete Order</button>
+            </div>
+        </div>
+        <div id="sales-list"></div>
+    </div>
+
+    <div id="samples" class="section-content">
+        <div class="card glass-panel" id="samples-form">
+            <div class="input-group">
+                <input type="text" id="samples-party" placeholder="Party Name">
+                <input type="text" id="samples-supplier" placeholder="Supplier Name">
+            </div>
+            <div style="height:1px; background:var(--glass-border); margin: 15px 0;"></div>
+            <input type="text" id="samples-material" list="material-options" placeholder="Material Name" autocomplete="off">
+            <div class="row-inputs">
+                <input type="text" id="samples-color" placeholder="Color">
+                <input type="number" id="samples-meters" placeholder="Meters">
+                <input type="number" id="samples-rate" placeholder="Rate (₹)">
+            </div>
+            <button class="btn btn-add-item" onclick="addToDraft('samples')">
+                <svg class="icon"><use href="#icon-plus"></use></svg> Add Item
+            </button>
+
+            <div id="samples-draft" class="draft-area" style="display:none;">
+                <div class="draft-title">Draft Sample</div>
+                <div id="samples-draft-list"></div>
+                <button class="btn btn-save" onclick="saveOrder('samples')">Save Complete Order</button>
+            </div>
+        </div>
+        <div id="samples-list"></div>
+    </div>
+
+    <div id="requests" class="section-content">
+        <div class="card glass-panel" id="requests-form">
+            <input type="text" id="req-party" placeholder="Party Name">
+            <input type="text" id="req-material" list="material-options" placeholder="Material Requested">
+            <button class="btn btn-save" onclick="addRequest()">Add Request</button>
+        </div>
+        <div id="requests-list"></div>
+    </div>
+</div>
+
+<div id="notes-overlay" class="notes-overlay" onclick="closeNotes(event)">
+    <div class="card glass-panel notes-modal" onclick="event.stopPropagation()">
+        <div class="notes-header">
+            <strong>Quick Side Notes</strong>
+            <div onclick="toggleNotes()" style="cursor:pointer;"><svg class="icon"><use href="#icon-close"></use></svg></div>
+        </div>
+        <textarea id="quick-notes" class="notes-area" placeholder="Type temporary notes here..." oninput="saveNotes()"></textarea>
+    </div>
+</div>
+
+<div class="fab-notes" onclick="toggleNotes()">
+    <svg class="icon-lg"><use href="#icon-note"></use></svg>
+</div>
+
+<div class="fab" onclick="scrollToForm()">
+    <svg class="icon-lg"><use href="#icon-plus"></use></svg>
+</div>
+
+<script>
+    // --- 1. SETUP ---
+    const dateElement = document.getElementById('currentDate');
+    const today = new Date();
+    const dateString = today.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    dateElement.textContent = dateString;
+
+    function getCycleId() {
+        const now = new Date();
+        const currentHour = now.getHours();
+        let cycleDate = new Date(now);
+        if (currentHour < 11) cycleDate.setDate(cycleDate.getDate() - 1);
+        return cycleDate.toDateString(); 
+    }
+
+    const currentCycleId = getCycleId();
+    if (localStorage.getItem('app_cycle_id') !== currentCycleId) {
+        localStorage.removeItem('sales_orders');
+        localStorage.removeItem('samples_orders');
+        localStorage.removeItem('requests_list');
+        localStorage.removeItem('quick_notes'); 
+        localStorage.setItem('app_cycle_id', currentCycleId);
+    }
+
+    // --- 2. NOTES & THEME ---
+    document.getElementById('quick-notes').value = localStorage.getItem('quick_notes') || '';
+    
+    function toggleNotes() {
+        const modal = document.getElementById('notes-overlay');
+        modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+    }
+    function closeNotes(e) { if(e.target.id === 'notes-overlay') toggleNotes(); }
+    function saveNotes() { localStorage.setItem('quick_notes', document.getElementById('quick-notes').value); }
+
+    function toggleTheme() {
+        document.body.classList.toggle('light-mode');
+        const isLight = document.body.classList.contains('light-mode');
+        const iconId = isLight ? '#icon-moon' : '#icon-sun';
+        document.getElementById('themeBtn').innerHTML = `<svg class="icon-lg"><use href="${iconId}"></use></svg>`;
+        localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    }
+    if (localStorage.getItem('theme') === 'light') {
+        document.body.classList.add('light-mode');
+        document.getElementById('themeBtn').innerHTML = `<svg class="icon-lg"><use href="#icon-moon"></use></svg>`;
+    }
+
+    // --- 3. EXPORT & DASHBOARD ---
+    function exportData() {
+        let csvContent = "data:text/csv;charset=utf-8,Type,Date,Party,Supplier,Material,Color,Meters,Rate,Total Base Value\n";
+        const sales = JSON.parse(localStorage.getItem('sales_orders')) || [];
+        const samples = JSON.parse(localStorage.getItem('samples_orders')) || [];
+
+        const addRows = (data, typeLabel) => {
+            data.forEach(order => {
+                for (const [mat, variants] of Object.entries(order.materials)) {
+                    variants.forEach(v => {
+                        const total = (v.meters * (v.rate||0)).toFixed(2);
+                        // Added v.rate to column 8
+                        csvContent += `${typeLabel},${dateString},${order.party},${order.supplier||''},${mat},${v.color},${v.meters},${v.rate||0},${total}\n`;
+                    });
+                }
+            });
+        };
+        addRows(sales, "SALE");
+        addRows(samples, "SAMPLE");
+        
+        const reqs = JSON.parse(localStorage.getItem('requests_list')) || [];
+        reqs.forEach(r => csvContent += `REQUEST,${dateString},${r.party},,${r.material},,,,\n`);
+
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", `Textile_Data_${dateString}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function updateDashboard() {
+        const sales = JSON.parse(localStorage.getItem('sales_orders')) || [];
+        const samples = JSON.parse(localStorage.getItem('samples_orders')) || [];
+        let totalMeters = 0, totalBaseRevenue = 0;
+
+        // Combine both lists for calculations
+        const allOrders = [...sales, ...samples];
+
+        allOrders.forEach(order => {
+            for (const [mat, variants] of Object.entries(order.materials)) {
+                variants.forEach(v => {
+                    const m = parseFloat(v.meters) || 0;
+                    const r = parseFloat(v.rate) || 0;
+                    totalMeters += m;
+                    totalBaseRevenue += (m * r);
+                });
+            }
+        });
+
+        // 5% Tax added to base
+        const grossSales = totalBaseRevenue * 1.05; 
+        // 1% Commission on the GROSS (Tax Inclusive) amount
+        const commission = grossSales * 0.01; 
+        
+        const fmt = (num) => "₹" + Math.round(num).toLocaleString('en-IN');
+
+        document.getElementById('stat-sales').textContent = totalMeters.toLocaleString();
+        document.getElementById('stat-value').textContent = fmt(grossSales);
+        document.getElementById('stat-comm').textContent = fmt(commission);
+        document.getElementById('stat-samples').textContent = samples.length;
+    }
+
+    // --- 4. MATERIAL MEMORY ---
+    let materialLibrary = JSON.parse(localStorage.getItem('global_materials')) || [];
+    renderMaterialOptions();
+
+    function learnMaterial(name) {
+        if (!name) return;
+        const cleanName = name.trim();
+        if (!materialLibrary.some(m => m.toLowerCase() === cleanName.toLowerCase())) {
+            materialLibrary.push(cleanName);
+            materialLibrary.sort();
+            localStorage.setItem('global_materials', JSON.stringify(materialLibrary));
+            renderMaterialOptions();
+        }
+    }
+    function renderMaterialOptions() {
+        const datalist = document.getElementById('material-options');
+        datalist.innerHTML = '';
+        materialLibrary.forEach(mat => {
+            const op = document.createElement('option');
+            op.value = mat;
+            datalist.appendChild(op);
+        });
+    }
+
+    // --- 5. LOGIC & EDITING ---
+    let currentTab = 'sales';
+    function switchTab(tabId) {
+        currentTab = tabId;
+        document.querySelectorAll('.section-content').forEach(div => div.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+    }
+
+    function scrollToForm() {
+        const formId = currentTab === 'sales' ? 'sales-form' : 
+                       currentTab === 'samples' ? 'samples-form' : 'requests-form';
+        document.getElementById(formId).scrollIntoView({ behavior: 'smooth' });
+        document.querySelector(`#${formId} input`).focus();
+    }
+
+    let drafts = { sales: [], samples: [] };
+
+    function addToDraft(type) {
+        const party = document.getElementById(type + '-party').value;
+        const material = document.getElementById(type + '-material').value;
+        const color = document.getElementById(type + '-color').value;
+        const meters = document.getElementById(type + '-meters').value;
+        const rate = document.getElementById(type + '-rate').value;
+
+        if (!party || !material || !color || !meters) return alert("Fill all fields");
+
+        learnMaterial(material);
+        drafts[type].push({ material, color, meters, rate });
+        renderDraft(type);
+        
+        document.getElementById(type + '-material').value = '';
+        document.getElementById(type + '-color').value = '';
+        document.getElementById(type + '-meters').value = '';
+        document.getElementById(type + '-rate').value = '';
+        document.getElementById(type + '-material').focus();
+    }
+
+    function renderDraft(type) {
+        const container = document.getElementById(type + '-draft');
+        const list = document.getElementById(type + '-draft-list');
+        container.style.display = drafts[type].length ? 'block' : 'none';
+        list.innerHTML = '';
+        
+        drafts[type].forEach((item, index) => {
+            const rateTxt = item.rate ? `(@ ₹${item.rate})` : '';
+            list.innerHTML += `
+                <div class="draft-item">
+                    <div class="draft-info">
+                        <strong>${item.material}</strong> - ${item.color} <br>
+                        <span>${item.meters}m ${rateTxt}</span>
+                    </div>
+                    <div class="draft-actions">
+                        <button class="btn-draft-act btn-draft-edit" onclick="editDraftItem('${type}', ${index})">
+                            <svg class="icon"><use href="#icon-edit"></use></svg>
+                        </button>
+                        <button class="btn-draft-act btn-draft-del" onclick="deleteDraftItem('${type}', ${index})">
+                            <svg class="icon"><use href="#icon-trash"></use></svg>
+                        </button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function deleteDraftItem(type, index) {
+        drafts[type].splice(index, 1);
+        renderDraft(type);
+    }
+
+    function editDraftItem(type, index) {
+        const item = drafts[type][index];
+        // Populate inputs
+        document.getElementById(type + '-material').value = item.material;
+        document.getElementById(type + '-color').value = item.color;
+        document.getElementById(type + '-meters').value = item.meters;
+        document.getElementById(type + '-rate').value = item.rate || '';
+        
+        // Remove from list
+        deleteDraftItem(type, index);
+        // Focus material input
+        document.getElementById(type + '-material').focus();
+    }
+
+    function saveOrder(type) {
+        const party = document.getElementById(type + '-party').value;
+        const supplier = document.getElementById(type + '-supplier').value;
+
+        if (drafts[type].length === 0) return alert("Draft empty!");
+
+        const grouped = {};
+        drafts[type].forEach(item => {
+            if (!grouped[item.material]) grouped[item.material] = [];
+            grouped[item.material].push({ color: item.color, meters: item.meters, rate: item.rate });
+        });
+
+        const newOrder = { id: Date.now(), party, supplier, materials: grouped };
+        const saved = JSON.parse(localStorage.getItem(type + '_orders')) || [];
+        saved.push(newOrder);
+        localStorage.setItem(type + '_orders', JSON.stringify(saved));
+
+        drafts[type] = [];
+        document.getElementById(type + '-party').value = '';
+        document.getElementById(type + '-supplier').value = '';
+        renderDraft(type); // Hides it
+        renderOrders(type);
+        updateDashboard();
+    }
+
+    function deleteOrder(type, id) {
+        if(!confirm("Delete order?")) return;
+        let saved = JSON.parse(localStorage.getItem(type + '_orders')) || [];
+        saved = saved.filter(o => o.id !== id);
+        localStorage.setItem(type + '_orders', JSON.stringify(saved));
+        renderOrders(type);
+        updateDashboard();
+    }
+    
+    function editOrder(type, id) {
+        if (drafts[type].length > 0 && !confirm("Overwrite current draft?")) return;
+        
+        const orders = JSON.parse(localStorage.getItem(type + '_orders')) || [];
+        const orderIndex = orders.findIndex(o => o.id === id);
+        if (orderIndex === -1) return;
+        
+        const order = orders[orderIndex];
+        document.getElementById(type + '-party').value = order.party;
+        document.getElementById(type + '-supplier').value = order.supplier || '';
+
+        drafts[type] = [];
+        for (const [mat, variants] of Object.entries(order.materials)) {
+            variants.forEach(v => drafts[type].push({ material: mat, color: v.color, meters: v.meters, rate: v.rate }));
+        }
+
+        renderDraft(type);
+        scrollToForm();
+        orders.splice(orderIndex, 1);
+        localStorage.setItem(type + '_orders', JSON.stringify(orders));
+        renderOrders(type);
+        updateDashboard();
+    }
+
+    function editReq(index) {
+        const reqs = JSON.parse(localStorage.getItem('requests_list')) || [];
+        const r = reqs[index];
+        document.getElementById('req-party').value = r.party;
+        document.getElementById('req-material').value = r.material;
+        reqs.splice(index, 1);
+        localStorage.setItem('requests_list', JSON.stringify(reqs));
+        renderRequests();
+        scrollToForm();
+    }
+
+    function toggleCard(cardId) { document.getElementById('card-' + cardId).classList.toggle('expanded'); }
+
+    function shareOrder(type, id) {
+        const orders = JSON.parse(localStorage.getItem(type + '_orders')) || [];
+        const order = orders.find(o => o.id === id);
+        if (!order) return;
+        let text = `*${type.toUpperCase()} ENTRY* 📄\n*Date:* ${dateString}\n*Party:* ${order.party}\n`;
+        if(order.supplier) text += `*Supplier:* ${order.supplier}\n`;
+        text += `----------------`;
+        for (const [mat, vars] of Object.entries(order.materials)) {
+            text += `\n\n*${mat}*`;
+            vars.forEach(v => text += `\n➡️ ${v.color}: ${v.meters}m (@ ₹${v.rate})`);
+        }
+        window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function renderOrders(type) {
+        const container = document.getElementById(type + '-list');
+        const orders = JSON.parse(localStorage.getItem(type + '_orders')) || [];
+        container.innerHTML = '';
+        orders.slice().reverse().forEach(order => {
+            let materialsHTML = '';
+            for (const [mat, vars] of Object.entries(order.materials)) {
+                let varsHTML = '';
+                vars.forEach(v => {
+                    const rateDisplay = v.rate ? `<span class="rate-hint">(@ ₹${v.rate})</span>` : '';
+                    varsHTML += `<div class="color-row"><span>${v.color}</span><span class="meters-badge">${v.meters} ${rateDisplay}</span></div>`;
+                });
+                materialsHTML += `<div class="material-group"><div class="material-name">${mat}</div>${varsHTML}</div>`;
+            }
+            container.innerHTML += `
+                <div id="card-${order.id}" class="order-card glass-panel">
+                    <div class="order-header" onclick="toggleCard(${order.id})">
+                        <div class="header-info"><h4>${order.party} <svg class="icon arrow-icon"><use href="#icon-chevron"></use></svg></h4><span>${order.supplier || 'No Supplier'}</span></div>
+                        <div class="card-actions" onclick="event.stopPropagation()">
+                            <button class="icon-btn btn-share" onclick="shareOrder('${type}', ${order.id})"><svg class="icon"><use href="#icon-whatsapp"></use></svg></button>
+                            <button class="icon-btn btn-edit" onclick="editOrder('${type}', ${order.id})"><svg class="icon"><use href="#icon-edit"></use></svg></button>
+                            <button class="icon-btn btn-delete" onclick="deleteOrder('${type}', ${order.id})"><svg class="icon"><use href="#icon-trash"></use></svg></button>
+                        </div>
+                    </div>
+                    <div class="order-content">${materialsHTML}</div>
+                </div>`;
+        });
+    }
+
+    function addRequest() {
+        const party = document.getElementById('req-party').value;
+        const material = document.getElementById('req-material').value;
+        if(!party || !material) return alert("Fill all fields");
+        learnMaterial(material);
+        const reqs = JSON.parse(localStorage.getItem('requests_list')) || [];
+        reqs.push({ party, material });
+        localStorage.setItem('requests_list', JSON.stringify(reqs));
+        document.getElementById('req-party').value = '';
+        document.getElementById('req-material').value = '';
+        renderRequests();
+    }
+    
+    function deleteReq(index) {
+        const reqs = JSON.parse(localStorage.getItem('requests_list')) || [];
+        reqs.splice(index, 1);
+        localStorage.setItem('requests_list', JSON.stringify(reqs));
+        renderRequests();
+    }
+
+    function renderRequests() {
+        const container = document.getElementById('requests-list');
+        const reqs = JSON.parse(localStorage.getItem('requests_list')) || [];
+        container.innerHTML = '';
+        reqs.forEach((r, i) => {
+            container.innerHTML += `
+                <div class="card glass-panel" style="padding: 15px; display:flex; justify-content:space-between; align-items:center;">
+                    <div><strong>${r.party}</strong><br><span style="font-size:0.9rem; color:var(--text-sub)">${r.material}</span></div>
+                    <div class="card-actions">
+                        <button class="icon-btn btn-share" onclick="window.open('https://wa.me/?text=Request: ${r.party} needs ${r.material}')"><svg class="icon"><use href="#icon-whatsapp"></use></svg></button>
+                        <button class="icon-btn btn-edit" onclick="editReq(${i})"><svg class="icon"><use href="#icon-edit"></use></svg></button>
+                        <button class="icon-btn btn-delete" onclick="deleteReq(${i})"><svg class="icon"><use href="#icon-trash"></use></svg></button>
+                    </div>
+                </div>`;
+        });
+    }
+
+    renderOrders('sales');
+    renderOrders('samples');
+    renderRequests();
+    updateDashboard();
+</script>
+</body>
+</html>
