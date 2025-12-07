@@ -672,7 +672,7 @@
             const rateTxt = rate ? ` (@ ₹${rate})` : '';
             
             text += `\n\n*${mat}${rateTxt}*`;
-            vars.forEach(v => text += `\n➡️ ${v.color}: ${v.meters}m`);
+            vars.forEach(v => text += `\nColour ${v.color}: ${v.meters}m`);
         }
         window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
